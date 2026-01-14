@@ -1,8 +1,8 @@
-import { catchAsyncErrors } from "../middlewares/catchAsyncErrors.js";
-import { User } from "../models/userSchema.js";
-import ErrorHandler from "../middlewares/error.js";
-import { generateToken } from "../utils/jwtToken.js";
 import cloudinary from "cloudinary";
+import { catchAsyncErrors } from "../middlewares/catchAsyncErrors.js";
+import ErrorHandler from "../middlewares/error.js";
+import { User } from "../models/userSchema.js";
+import { generateToken } from "../utils/jwtToken.js";
 
 export const patientRegister = catchAsyncErrors(async (req, res, next) => {
   const { firstName, lastName, email, phone, nic, dob, gender, password } =
@@ -143,9 +143,30 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
       new ErrorHandler("Doctor With This Email Already Exists!", 400)
     );
   }
-  const cloudinaryResponse = await cloudinary.uploader.upload(
-    docAvatar.tempFilePath
-  );
+  let cloudinaryResponse;
+  if (
+    process.env.CLOUDINARY_CLOUD_NAME === "cloudinary_cloud_name_placeholder" ||
+    process.env.CLOUDINARY_API_KEY === "cloudinary_api_key_placeholder" ||
+    process.env.CLOUDINARY_API_SECRET === "cloudinary_api_secret_placeholder"
+  ) {
+    cloudinaryResponse = {
+      public_id: "dummy_image_id",
+      secure_url: "https://via.placeholder.com/150",
+    };
+    console.log("Using dummy Cloudinary response (credentials missing).");
+  } else {
+    try {
+      cloudinaryResponse = await cloudinary.uploader.upload(
+        docAvatar.tempFilePath
+      );
+    } catch (error) {
+      console.error("Cloudinary Error:", error);
+      return next(
+        new ErrorHandler("Failed To Upload Doctor Avatar To Cloudinary", 500)
+      );
+    }
+  }
+
   if (!cloudinaryResponse || cloudinaryResponse.error) {
     console.error(
       "Cloudinary Error:",
@@ -209,6 +230,20 @@ export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Logout function for frontend patient
+// Delete Doctor
+export const deleteDoctor = catchAsyncErrors(async (req, res, next) => {
+  const { id } = req.params;
+  const doctor = await User.findById(id);
+  if (!doctor || doctor.role !== "Doctor") {
+    return next(new ErrorHandler("Doctor not found!", 404));
+  }
+  await doctor.deleteOne();
+  res.status(200).json({
+    success: true,
+    message: "Doctor Deleted Successfully!",
+  });
+});
+
 export const logoutPatient = catchAsyncErrors(async (req, res, next) => {
   res
     .status(201)

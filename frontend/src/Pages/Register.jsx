@@ -1,8 +1,8 @@
 import axios from "axios";
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import { Link, Navigate, useNavigate } from "react-router-dom";
 
 const Register = () => {
   const { isAuthenticated, setIsAuthenticated } = useContext(Context);
@@ -23,7 +23,7 @@ const Register = () => {
     try {
       await axios
         .post(
-          "http://localhost:5000/api/v1/user/patient/register",
+          "http://localhost:4000/api/v1/user/patient/register",
           { firstName, lastName, email, phone, nic, dob, gender, password },
           {
             withCredentials: true,
@@ -84,18 +84,22 @@ const Register = () => {
               onChange={(e) => setEmail(e.target.value)}
             />
             <input
-              type="number"
+              type="text"
               placeholder="Mobile Number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              minLength="10"
+              maxLength="10"
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
             />
           </div>
           <div>
             <input
-              type="number"
+              type="text"
               placeholder="NIC"
               value={nic}
-              onChange={(e) => setNic(e.target.value)}
+              minLength="4"
+              maxLength="4"
+              onChange={(e) => setNic(e.target.value.replace(/\D/g, ""))}
             />
             <input
               type={"date"}

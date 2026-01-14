@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
-import { Context } from "../main";
+import axios from "axios";
+import { useContext, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { Context } from "../main";
 
 const AddNewAdmin = () => {
   const { isAuthenticated, setIsAuthenticated } = useContext(Context);
@@ -23,7 +23,7 @@ const AddNewAdmin = () => {
     try {
       await axios
         .post(
-          "http://localhost:5000/api/v1/user/admin/addnew",
+          "http://localhost:4000/api/v1/user/admin/addnew",
           { firstName, lastName, email, phone, nic, dob, gender, password },
           {
             withCredentials: true,
@@ -55,7 +55,7 @@ const AddNewAdmin = () => {
   return (
     <section className="page">
       <section className="container form-component add-admin-form">
-      <img src="/logo.png" alt="logo" className="logo"/>
+        <img src="/logo.png" alt="logo" className="logo" />
         <h1 className="form-title">ADD NEW ADMIN</h1>
         <form onSubmit={handleAddNewAdmin}>
           <div>
@@ -80,18 +80,22 @@ const AddNewAdmin = () => {
               onChange={(e) => setEmail(e.target.value)}
             />
             <input
-              type="number"
+              type="text"
               placeholder="Mobile Number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              minLength="10"
+              maxLength="10"
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
             />
           </div>
           <div>
             <input
-              type="number"
+              type="text"
               placeholder="NIC"
               value={nic}
-              onChange={(e) => setNic(e.target.value)}
+              minLength="4"
+              maxLength="4"
+              onChange={(e) => setNic(e.target.value.replace(/\D/g, ""))}
             />
             <input
               type={"date"}

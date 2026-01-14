@@ -18,7 +18,9 @@ export const postAppointment = catchAsyncErrors(async (req, res, next) => {
     doctor_lastName,
     hasVisited,
     address,
+    doctorId,
   } = req.body;
+
   if (
     !firstName ||
     !lastName ||
@@ -35,25 +37,38 @@ export const postAppointment = catchAsyncErrors(async (req, res, next) => {
   ) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
-  const isConflict = await User.find({
-    firstName: doctor_firstName,
-    lastName: doctor_lastName,
-    role: "Doctor",
-    doctorDepartment: department,
-  });
-  if (isConflict.length === 0) {
-    return next(new ErrorHandler("Doctor not found", 404));
+
+  let doctorIdToUse = doctorId;
+  let doctorDetails;
+
+  if (doctorId) {
+    doctorDetails = await User.findById(doctorId);
+    if (!doctorDetails || doctorDetails.role !== "Doctor") {
+      return next(new ErrorHandler("Doctor not found!", 404));
+    }
+  } else {
+    // Fallback logic for backward compatibility (or if ID missing)
+    const isConflict = await User.find({
+      firstName: doctor_firstName,
+      lastName: doctor_lastName,
+      role: "Doctor",
+      doctorDepartment: department,
+    });
+    if (isConflict.length === 0) {
+      return next(new ErrorHandler("Doctor not found", 404));
+    }
+    if (isConflict.length > 1) {
+      return next(
+        new ErrorHandler(
+          "Doctors Conflict! Please Contact Through Email Or Phone!",
+          400
+        )
+      );
+    }
+    doctorDetails = isConflict[0];
+    doctorIdToUse = doctorDetails._id;
   }
 
-  if (isConflict.length > 1) {
-    return next(
-      new ErrorHandler(
-        "Doctors Conflict! Please Contact Through Email Or Phone!",
-        400
-      )
-    );
-  }
-  const doctorId = isConflict[0]._id;
   const patientId = req.user._id;
   const appointment = await Appointment.create({
     firstName,
@@ -71,13 +86,13 @@ export const postAppointment = catchAsyncErrors(async (req, res, next) => {
     },
     hasVisited,
     address,
-    doctorId,
+    doctorId: doctorIdToUse,
     patientId,
   });
   res.status(200).json({
     success: true,
     appointment,
-    message: "Appointment Send!",
+    message: "Appointment Sent!",
   });
 });
 
@@ -116,5 +131,13 @@ export const deleteAppointment = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({
     success: true,
     message: "Appointment Deleted!",
+  });
+});
+
+export const getPatientAppointments = catchAsyncErrors(async (req, res, next) => {
+  const appointments = await Appointment.find({ patientId: req.user._id });
+  res.status(200).json({
+    success: true,
+    appointments,
   });
 });

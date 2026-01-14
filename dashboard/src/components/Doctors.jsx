@@ -1,8 +1,8 @@
 import axios from "axios";
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import { Navigate } from "react-router-dom";
 
 const Doctors = () => {
   const [doctors, setDoctors] = useState([]);
@@ -11,7 +11,7 @@ const Doctors = () => {
     const fetchDoctors = async () => {
       try {
         const { data } = await axios.get(
-          "http://localhost:5000/api/v1/user/doctors",
+          "http://localhost:4000/api/v1/user/doctors",
           { withCredentials: true }
         );
         setDoctors(data.doctors);
@@ -21,6 +21,18 @@ const Doctors = () => {
     };
     fetchDoctors();
   }, []);
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`http://localhost:4000/api/v1/user/doctor/delete/${id}`, {
+        withCredentials: true,
+      });
+      setDoctors((prevDoctors) => prevDoctors.filter((doctor) => doctor._id !== id));
+      toast.success("Doctor Deleted Successfully!");
+    } catch (error) {
+      toast.error(error.response.data.message);
+    }
+  };
 
   if (!isAuthenticated) {
     return <Navigate to={"/login"} />;
@@ -32,7 +44,7 @@ const Doctors = () => {
         {doctors && doctors.length > 0 ? (
           doctors.map((element) => {
             return (
-              <div className="card">
+              <div className="card" key={element._id}>
                 <img
                   src={element.docAvatar && element.docAvatar.url}
                   alt="doctor avatar"
@@ -57,6 +69,20 @@ const Doctors = () => {
                   <p>
                     Gender: <span>{element.gender}</span>
                   </p>
+                  <button
+                    onClick={() => handleDelete(element._id)}
+                    style={{
+                      padding: "10px",
+                      backgroundColor: "#d32f2f",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "5px",
+                      cursor: "pointer",
+                      marginTop: "10px",
+                    }}
+                  >
+                    Delete Doctor
+                  </button>
                 </div>
               </div>
             );

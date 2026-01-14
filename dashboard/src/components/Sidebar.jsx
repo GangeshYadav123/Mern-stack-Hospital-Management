@@ -1,15 +1,15 @@
-import React, { useContext, useState } from "react";
-import { TiHome } from "react-icons/ti";
-import { RiLogoutBoxFill } from "react-icons/ri";
-import { AiFillMessage } from "react-icons/ai";
-import { GiHamburgerMenu } from "react-icons/gi";
-import { FaUserDoctor } from "react-icons/fa6";
-import { MdAddModerator } from "react-icons/md";
-import { IoPersonAddSharp } from "react-icons/io5";
 import axios from "axios";
+import { useContext, useState } from "react";
+import { AiFillMessage } from "react-icons/ai";
+import { FaUserDoctor } from "react-icons/fa6";
+import { GiHamburgerMenu } from "react-icons/gi";
+import { IoPersonAddSharp } from "react-icons/io5";
+import { MdAddModerator } from "react-icons/md";
+import { RiLogoutBoxFill } from "react-icons/ri";
+import { TiHome } from "react-icons/ti";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import { useNavigate } from "react-router-dom";
 
 const Sidebar = () => {
   const [show, setShow] = useState(false);
@@ -18,7 +18,7 @@ const Sidebar = () => {
 
   const handleLogout = async () => {
     await axios
-      .get("http://localhost:5000/api/v1/user/admin/logout", {
+      .get("http://localhost:4000/api/v1/user/admin/logout", {
         withCredentials: true,
       })
       .then((res) => {

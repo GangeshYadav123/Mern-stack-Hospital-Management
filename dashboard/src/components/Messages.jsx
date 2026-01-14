@@ -1,8 +1,7 @@
 import axios from "axios";
-import React, { useContext, useEffect, useState } from "react";
-import { toast } from "react-toastify";
-import { Context } from "../main";
+import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { Context } from "../main";
 
 const Messages = () => {
   const [messages, setMessages] = useState([]);
@@ -11,7 +10,7 @@ const Messages = () => {
     const fetchMessages = async () => {
       try {
         const { data } = await axios.get(
-          "http://localhost:5000/api/v1/message/getall",
+          "http://localhost:4000/api/v1/message/getall",
           { withCredentials: true }
         );
         setMessages(data.messages);

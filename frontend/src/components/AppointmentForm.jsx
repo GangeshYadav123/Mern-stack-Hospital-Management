@@ -1,6 +1,5 @@
 import axios from "axios";
-import React, { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 const AppointmentForm = () => {
@@ -15,6 +14,7 @@ const AppointmentForm = () => {
   const [department, setDepartment] = useState("Pediatrics");
   const [doctorFirstName, setDoctorFirstName] = useState("");
   const [doctorLastName, setDoctorLastName] = useState("");
+  const [doctorId, setDoctorId] = useState("");
   const [address, setAddress] = useState("");
   const [hasVisited, setHasVisited] = useState(false);
 
@@ -34,7 +34,7 @@ const AppointmentForm = () => {
   useEffect(() => {
     const fetchDoctors = async () => {
       const { data } = await axios.get(
-        "http://localhost:5000/api/v1/user/doctors",
+        "http://localhost:4000/api/v1/user/doctors",
         { withCredentials: true }
       );
       setDoctors(data.doctors);
@@ -47,7 +47,7 @@ const AppointmentForm = () => {
     try {
       const hasVisitedBool = Boolean(hasVisited);
       const { data } = await axios.post(
-        "http://localhost:5000/api/v1/appointment/post",
+        "http://localhost:4000/api/v1/appointment/post",
         {
           firstName,
           lastName,
@@ -60,6 +60,7 @@ const AppointmentForm = () => {
           department,
           doctor_firstName: doctorFirstName,
           doctor_lastName: doctorLastName,
+          doctorId: doctorId,
           hasVisited: hasVisitedBool,
           address,
         },
@@ -114,18 +115,22 @@ const AppointmentForm = () => {
               onChange={(e) => setEmail(e.target.value)}
             />
             <input
-              type="number"
+              type="text"
               placeholder="Mobile Number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              minLength="10"
+              maxLength="10"
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
             />
           </div>
           <div>
             <input
-              type="number"
+              type="text"
               placeholder="NIC"
               value={nic}
-              onChange={(e) => setNic(e.target.value)}
+              minLength="4"
+              maxLength="4"
+              onChange={(e) => setNic(e.target.value.replace(/\D/g, ""))}
             />
             <input
               type="date"
@@ -189,11 +194,13 @@ const AppointmentForm = () => {
               value={JSON.stringify({
                 firstName: doctorFirstName,
                 lastName: doctorLastName,
+                _id: doctorId,
               })}
               onChange={(e) => {
-                const { firstName, lastName } = JSON.parse(e.target.value);
+                const { firstName, lastName, _id } = JSON.parse(e.target.value);
                 setDoctorFirstName(firstName);
                 setDoctorLastName(lastName);
+                setDoctorId(_id);
               }}
               disabled={!department}
             >
@@ -206,6 +213,7 @@ const AppointmentForm = () => {
                     value={JSON.stringify({
                       firstName: doctor.firstName,
                       lastName: doctor.lastName,
+                      _id: doctor._id,
                     })}
                   >
                     {doctor.firstName} {doctor.lastName}

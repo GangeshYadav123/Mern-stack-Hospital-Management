@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
+import axios from "axios";
+import { useContext, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import axios from "axios";
 
 const AddNewDoctor = () => {
   const { isAuthenticated, setIsAuthenticated } = useContext(Context);
@@ -58,7 +58,7 @@ const AddNewDoctor = () => {
       formData.append("doctorDepartment", doctorDepartment);
       formData.append("docAvatar", docAvatar);
       await axios
-        .post("http://localhost:5000/api/v1/user/doctor/addnew", formData, {
+        .post("http://localhost:4000/api/v1/user/doctor/addnew", formData, {
           withCredentials: true,
           headers: { "Content-Type": "multipart/form-data" },
         })
@@ -86,7 +86,7 @@ const AddNewDoctor = () => {
   return (
     <section className="page">
       <section className="container add-doctor-form">
-        <img src="/logo.png" alt="logo" className="logo"/>
+        <img src="/logo.png" alt="logo" className="logo" />
         <h1 className="form-title">REGISTER A NEW DOCTOR</h1>
         <form onSubmit={handleAddNewDoctor}>
           <div className="first-wrapper">
@@ -119,16 +119,20 @@ const AddNewDoctor = () => {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <input
-                type="number"
+                type="text"
                 placeholder="Mobile Number"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                minLength="10"
+                maxLength="10"
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               />
               <input
-                type="number"
+                type="text"
                 placeholder="NIC"
                 value={nic}
-                onChange={(e) => setNic(e.target.value)}
+                minLength="4"
+                maxLength="4"
+                onChange={(e) => setNic(e.target.value.replace(/\D/g, ""))}
               />
               <input
                 type={"date"}
